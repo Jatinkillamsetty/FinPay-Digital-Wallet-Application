@@ -1,0 +1,31 @@
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Node / Backend
+backend/node_modules/
+backend/.env
+backend/*.log
+backend/coverage/
+npm-debug.log*
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/.packages
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Flutter.podspec
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/coverage/
+*.iml
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
