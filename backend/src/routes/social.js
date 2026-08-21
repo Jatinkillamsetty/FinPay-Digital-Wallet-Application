@@ -8,10 +8,10 @@ const { asyncHandler } = require('../middleware/errorHandler');
 const { createContactSchema, preferencesSchema } = require('../utils/validators');
 
 const router = express.Router();
-router.use(requireAuth);
 
 router.get(
   '/contacts',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const contacts = await socialService.listContacts(req.user.id);
     res.json({ contacts });
@@ -20,6 +20,7 @@ router.get(
 
 router.post(
   '/contacts',
+  requireAuth,
   validate(createContactSchema),
   asyncHandler(async (req, res) => {
     const contact = await socialService.addContact(req.user.id, req.body);
@@ -29,6 +30,7 @@ router.post(
 
 router.delete(
   '/contacts/:id',
+  requireAuth,
   asyncHandler(async (req, res) => {
     await socialService.deleteContact(req.user.id, req.params.id);
     res.status(204).send();
@@ -37,6 +39,7 @@ router.delete(
 
 router.get(
   '/notifications',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const notifications = await socialService.listNotifications(req.user.id);
     res.json({ notifications });
@@ -45,6 +48,7 @@ router.get(
 
 router.patch(
   '/notifications/read-all',
+  requireAuth,
   asyncHandler(async (req, res) => {
     await socialService.markAllNotificationsRead(req.user.id);
     res.status(204).send();
@@ -53,6 +57,7 @@ router.patch(
 
 router.patch(
   '/notifications/:id/read',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const notification = await socialService.markNotificationRead(req.user.id, req.params.id);
     res.json({ notification });
@@ -61,6 +66,7 @@ router.patch(
 
 router.get(
   '/preferences',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const preferences = await socialService.getPreferences(req.user.id);
     res.json({ preferences });
@@ -69,6 +75,7 @@ router.get(
 
 router.patch(
   '/preferences',
+  requireAuth,
   validate(preferencesSchema),
   asyncHandler(async (req, res) => {
     const preferences = await socialService.updatePreferences(req.user.id, req.body);
