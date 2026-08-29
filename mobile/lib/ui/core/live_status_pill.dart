@@ -61,6 +61,8 @@ class _LiveStatusPillState extends State<LiveStatusPill>
 
     return Semantics(
       liveRegion: true,
+      container: true,
+      excludeSemantics: true,
       label: 'Wallet connection status: $label',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

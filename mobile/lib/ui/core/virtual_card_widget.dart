@@ -23,17 +23,17 @@ class VirtualCardWidget extends StatelessWidget {
         'emerald' => const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[Color(0xFF064E3B), Color(0xFF009E76), Color(0xFF0A2E2A)],
+            colors: <Color>[Color(0xFF064E3B), Color(0xFF06634B), Color(0xFF072B24)],
           ),
         'indigo' => const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[Color(0xFF1E1B4B), Color(0xFF4338CA), Color(0xFF312E81)],
+            colors: <Color>[Color(0xFF1E1B4B), Color(0xFF3730A3), Color(0xFF231E63)],
           ),
         'titanium' => const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[Color(0xFF334155), Color(0xFF64748B), Color(0xFF1E293B)],
+            colors: <Color>[Color(0xFF334155), Color(0xFF475569), Color(0xFF1E293B)],
           ),
         _ => const LinearGradient(
             begin: Alignment.topLeft,
@@ -44,15 +44,23 @@ class VirtualCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = '${card.label} ${card.brand} card ending in ${card.last4}. '
+    final visibleDigits = revealLast4Only
+        ? 'ending in ${card.last4}'
+        : 'number 4532 8910 2241 ${card.last4}';
+    final semantic = '${card.label} ${card.brand} card $visibleDigits. '
         '${card.isFrozen ? 'Frozen.' : 'Active.'} Expires ${card.formattedExpiry}.';
 
     return Semantics(
       label: semantic,
       button: onTap != null,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AspectRatio(
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: AspectRatio(
           aspectRatio: 1.586,
           child: Container(
             padding: const EdgeInsets.all(22),
@@ -110,7 +118,7 @@ class VirtualCardWidget extends StatelessWidget {
                             Text(
                               card.label,
                               style: TextStyle(
-                                color: Colors.white.withAlpha(185),
+                                color: Colors.white.withAlpha(230),
                                 fontSize: 12,
                               ),
                             ),
@@ -171,9 +179,9 @@ class VirtualCardWidget extends StatelessWidget {
                                 Text(
                                   'CARD HOLDER',
                                   style: TextStyle(
-                                    color: Colors.white.withAlpha(140),
-                                    fontSize: 9,
-                                    letterSpacing: 1.1,
+                                    color: Colors.white.withAlpha(220),
+                                    fontSize: 10,
+                                    letterSpacing: 1.0,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -196,9 +204,9 @@ class VirtualCardWidget extends StatelessWidget {
                                     Text(
                                       'EXPIRES',
                                       style: TextStyle(
-                                        color: Colors.white.withAlpha(140),
-                                        fontSize: 9,
-                                        letterSpacing: 1.1,
+                                        color: Colors.white.withAlpha(220),
+                                        fontSize: 10,
+                                        letterSpacing: 1.0,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -234,6 +242,7 @@ class VirtualCardWidget extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

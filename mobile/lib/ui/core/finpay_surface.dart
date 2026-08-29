@@ -11,6 +11,7 @@ class FinPaySurface extends StatelessWidget {
     this.borderColor,
     this.onTap,
     this.semanticLabel,
+    this.selected = false,
   });
 
   final Widget child;
@@ -20,6 +21,7 @@ class FinPaySurface extends StatelessWidget {
   final Color? borderColor;
   final VoidCallback? onTap;
   final String? semanticLabel;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +41,20 @@ class FinPaySurface extends StatelessWidget {
 
     if (onTap == null) {
       return semanticLabel != null
-          ? Semantics(label: semanticLabel, container: true, child: content)
+          ? Semantics(
+              label: semanticLabel,
+              container: true,
+              excludeSemantics: true,
+              child: content,
+            )
           : content;
     }
 
     return Semantics(
       label: semanticLabel,
       button: true,
+      selected: selected,
+      excludeSemantics: semanticLabel != null,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(radius),
@@ -85,6 +94,7 @@ class FinPayQuickAction extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      excludeSemantics: true,
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(18),
@@ -99,15 +109,15 @@ class FinPayQuickAction extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: color.withAlpha(28),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: color.withAlpha(80)),
+                  border: Border.all(color: color.withAlpha(110)),
                 ),
                 child: Icon(icon, color: color, size: large ? 26 : 22),
               ),
               const SizedBox(height: 8),
               Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                maxLines: 2,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: scheme.onSurface,
                       fontWeight: FontWeight.w600,

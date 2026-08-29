@@ -85,11 +85,11 @@ class _QrMatrixPainter extends CustomPainter {
       }
     }
 
-    // Center emerald brand emblem
+    // Center high-contrast emerald brand emblem
     final centerRect = Rect.fromLTWH(8.5 * cell, 8.5 * cell, 4 * cell, 4 * cell);
     canvas.drawRRect(
       RRect.fromRectAndRadius(centerRect, Radius.circular(cell * 0.9)),
-      Paint()..color = const Color(0xFF00B88A),
+      Paint()..color = const Color(0xFF006E52),
     );
   }
 

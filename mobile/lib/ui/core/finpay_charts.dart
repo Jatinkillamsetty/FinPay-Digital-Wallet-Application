@@ -18,7 +18,8 @@ class CashFlowChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
-      label: 'Weekly cash flow chart comparing income and spending across ${points.length} days.',
+      label: 'Weekly cash flow chart comparing income (solid emerald line) and spending (dashed indigo line) across ${points.length} days.',
+      excludeSemantics: true,
       child: SizedBox(
         height: height,
         width: double.infinity,
@@ -26,7 +27,10 @@ class CashFlowChart extends StatelessWidget {
           painter: _CashFlowPainter(
             points: points,
             gridColor: scheme.outline.withAlpha(110),
-            labelColor: scheme.onSurface.withAlpha(180),
+            labelColor: scheme.onSurface.withAlpha(210),
+            incomeColor: FinPayColors.positiveFor(scheme),
+            spendColor: FinPayColors.indigoFor(scheme),
+            textScaler: MediaQuery.textScalerOf(context),
           ),
         ),
       ),
@@ -39,11 +43,17 @@ class _CashFlowPainter extends CustomPainter {
     required this.points,
     required this.gridColor,
     required this.labelColor,
+    required this.incomeColor,
+    required this.spendColor,
+    required this.textScaler,
   });
 
   final List<DailyFlowPoint> points;
   final Color gridColor;
   final Color labelColor;
+  final Color incomeColor;
+  final Color spendColor;
+  final TextScaler textScaler;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -66,7 +76,7 @@ class _CashFlowPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    void drawSeries(List<int> values, Color color) {
+    void drawSeries(List<int> values, Color color, {bool dashed = false}) {
       final stepX = size.width / (values.length - 1);
       final pts = <Offset>[
         for (int i = 0; i < values.length; i++)
@@ -90,43 +100,63 @@ class _CashFlowPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: <Color>[color.withAlpha(70), color.withAlpha(0)],
+            colors: <Color>[color.withAlpha(62), color.withAlpha(0)],
           ).createShader(Rect.fromLTWH(0, topPad, size.width, chartH)),
       );
 
-      canvas.drawPath(
-        linePath,
-        Paint()
-          ..color = color
-          ..strokeWidth = 2.8
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round,
-      );
+      final strokePaint = Paint()
+        ..color = color
+        ..strokeWidth = 2.8
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+
+      if (!dashed) {
+        canvas.drawPath(linePath, strokePaint);
+      } else {
+        for (final metric in linePath.computeMetrics()) {
+          double dist = 0;
+          while (dist < metric.length) {
+            final next = math.min(dist + 8, metric.length);
+            canvas.drawPath(metric.extractPath(dist, next), strokePaint);
+            dist += 14;
+          }
+        }
+      }
 
       for (final pt in pts) {
-        canvas.drawCircle(pt, 3.6, Paint()..color = color);
+        if (dashed) {
+          canvas.drawRect(Rect.fromCenter(center: pt, width: 6.4, height: 6.4), Paint()..color = color);
+        } else {
+          canvas.drawCircle(pt, 3.8, Paint()..color = color);
+        }
       }
     }
 
-    drawSeries(points.map((p) => p.inflowMinor).toList(), FinPayColors.emeraldBright);
-    drawSeries(points.map((p) => p.outflowMinor).toList(), FinPayColors.indigoSoft);
+    drawSeries(points.map((p) => p.inflowMinor).toList(), incomeColor);
+    drawSeries(points.map((p) => p.outflowMinor).toList(), spendColor, dashed: true);
 
     final stepX = size.width / (points.length - 1);
+    final labelFontSize = textScaler.scale(11).clamp(11.0, 15.0);
     for (int i = 0; i < points.length; i++) {
       final tp = TextPainter(
         text: TextSpan(
           text: points[i].label,
-          style: TextStyle(color: labelColor, fontSize: 11, fontWeight: FontWeight.w600),
+          style: TextStyle(color: labelColor, fontSize: labelFontSize, fontWeight: FontWeight.w600),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset((i * stepX - tp.width / 2).clamp(0, size.width - tp.width), size.height - 18));
+      tp.paint(canvas, Offset((i * stepX - tp.width / 2).clamp(0, size.width - tp.width), size.height - 19));
     }
   }
 
   @override
   bool shouldRepaint(covariant _CashFlowPainter oldDelegate) =>
-      oldDelegate.points != points;
+      oldDelegate.points != points ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.labelColor != labelColor ||
+      oldDelegate.incomeColor != incomeColor ||
+      oldDelegate.spendColor != spendColor ||
+      oldDelegate.textScaler != textScaler;
 }
 
 /// Crisp vector donut chart breaking down spending by category.
@@ -149,6 +179,7 @@ class CategoryDonutChart extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label: 'Spending breakdown donut chart. Total $centerLabel is $centerValue.',
+      excludeSemantics: true,
       child: SizedBox(
         width: size,
         height: size,
@@ -159,24 +190,30 @@ class CategoryDonutChart extends StatelessWidget {
               size: Size(size, size),
               painter: _DonutPainter(
                 categories: categories,
-                emptyColor: scheme.outline.withAlpha(80),
+                emptyColor: scheme.outline.withAlpha(110),
               ),
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  centerLabel,
-                  style: Theme.of(context).textTheme.labelSmall,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 34),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      centerLabel,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      centerValue,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  centerValue,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
@@ -230,5 +267,5 @@ class _DonutPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DonutPainter oldDelegate) =>
-      oldDelegate.categories != categories;
+      oldDelegate.categories != categories || oldDelegate.emptyColor != emptyColor;
 }

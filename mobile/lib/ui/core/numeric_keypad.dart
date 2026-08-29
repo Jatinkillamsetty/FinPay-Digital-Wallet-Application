@@ -41,6 +41,7 @@ class FinPayNumericKeypad extends StatelessWidget {
         final isBackspace = key == 'BACK';
         return Semantics(
           button: true,
+          excludeSemantics: true,
           label: isBackspace ? 'Delete last digit' : (key == '.' ? 'Decimal point' : 'Digit $key'),
           child: Material(
             color: scheme.surfaceContainerHighest,
