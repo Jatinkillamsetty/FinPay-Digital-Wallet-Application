@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'finpay_colors.dart';
 import 'finpay_typography.dart';
 
-/// Builds Light, Dark, and WCAG AAA High-Contrast themes for FinPay.
+/// Builds Light, Dark, and WCAG AAA High-Contrast themes for FinPay,
+/// including explicit 2px keyboard focus rings for Low-Vision & Switch users.
 class FinPayTheme {
   const FinPayTheme._();
 
@@ -14,6 +15,7 @@ class FinPayTheme {
       onSecondary: Colors.white,
       surface: FinPayColors.lightSurface,
       onSurface: FinPayColors.lightTextPrimary,
+      onSurfaceVariant: FinPayColors.lightTextSecondary,
       surfaceContainerHighest: FinPayColors.lightSurfaceMuted,
       error: FinPayColors.negative,
       onError: Colors.white,
@@ -38,6 +40,7 @@ class FinPayTheme {
       onSecondary: FinPayColors.obsidian,
       surface: FinPayColors.darkSurface,
       onSurface: FinPayColors.darkTextPrimary,
+      onSurfaceVariant: FinPayColors.darkTextSecondary,
       surfaceContainerHighest: FinPayColors.darkSurfaceMuted,
       error: FinPayColors.negativeDark,
       onError: FinPayColors.obsidian,
@@ -63,6 +66,7 @@ class FinPayTheme {
       onSecondary: Colors.black,
       surface: FinPayColors.hcSurface,
       onSurface: FinPayColors.hcText,
+      onSurfaceVariant: FinPayColors.hcSecondaryText,
       surfaceContainerHighest: Color(0xFF1A1A1A),
       error: Color(0xFFFF6E6E),
       onError: Colors.black,
@@ -88,7 +92,14 @@ class FinPayTheme {
     required bool largeTargets,
   }) {
     final minHeight = largeTargets ? 56.0 : 48.0;
-    final textTheme = FinPayTypography.buildTextTheme(textPrimary, textSecondary);
+    final textTheme = FinPayTypography.buildTextTheme(
+      textPrimary,
+      textSecondary,
+      brightness: scheme.brightness,
+    );
+
+    final focusBorderSide = BorderSide(color: scheme.primary, width: 2.0);
+    final defaultOutlineSide = BorderSide(color: scheme.outline, width: borderWidth);
 
     return ThemeData(
       useMaterial3: true,
@@ -109,23 +120,52 @@ class FinPayTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: scheme.outline, width: borderWidth),
+          side: defaultOutlineSide,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: Size(minHeight, minHeight),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: textTheme.labelLarge,
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll<Size>(Size(minHeight, minHeight)),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          textStyle: WidgetStatePropertyAll<TextStyle?>(textTheme.labelLarge),
+          side: WidgetStateProperty.resolveWith<BorderSide?>(
+            (Set<WidgetState> states) =>
+                states.contains(WidgetState.focused) ? BorderSide(color: scheme.onSurface, width: 2.5) : null,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: Size(minHeight, minHeight),
-          side: BorderSide(color: scheme.outline, width: borderWidth),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: textTheme.labelLarge,
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll<Size>(Size(minHeight, minHeight)),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          textStyle: WidgetStatePropertyAll<TextStyle?>(textTheme.labelLarge),
+          side: WidgetStateProperty.resolveWith<BorderSide?>(
+            (Set<WidgetState> states) =>
+                states.contains(WidgetState.focused) ? focusBorderSide : defaultOutlineSide,
+          ),
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll<Size>(Size(48, minHeight == 56 ? 56 : 48)),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          side: WidgetStateProperty.resolveWith<BorderSide?>(
+            (Set<WidgetState> states) =>
+                states.contains(WidgetState.focused) ? focusBorderSide : null,
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        side: defaultOutlineSide,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: largeTargets ? 10 : 6),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -133,15 +173,15 @@ class FinPayTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: scheme.outline, width: borderWidth),
+          borderSide: defaultOutlineSide,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: scheme.outline, width: borderWidth),
+          borderSide: defaultOutlineSide,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: scheme.primary, width: 2),
+          borderSide: focusBorderSide,
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

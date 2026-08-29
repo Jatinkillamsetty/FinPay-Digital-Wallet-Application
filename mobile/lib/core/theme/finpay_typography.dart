@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Typography scale pairing Plus Jakarta Sans (display) with Inter (body).
-/// Monetary styles always enforce tabular figures to avoid digit jitter.
+/// Applies foreground polarity across ALL TextTheme slots so un-overridden
+/// styles never leak dark-on-dark colors in Dark or High-Contrast themes.
 class FinPayTypography {
   const FinPayTypography._();
 
@@ -30,8 +31,19 @@ class FinPayTypography {
         fontFeatures: tabularFigures,
       );
 
-  static TextTheme buildTextTheme(Color primary, Color secondary) {
-    final base = GoogleFonts.interTextTheme();
+  static TextTheme buildTextTheme(
+    Color primary,
+    Color secondary, {
+    required Brightness brightness,
+  }) {
+    final polarity = brightness == Brightness.dark
+        ? Typography.material2021().white
+        : Typography.material2021().black;
+    final base = GoogleFonts.interTextTheme(polarity).apply(
+      bodyColor: primary,
+      displayColor: primary,
+    );
+
     return base.copyWith(
       displaySmall: GoogleFonts.plusJakartaSans(
         fontSize: 30,
@@ -66,6 +78,11 @@ class FinPayTypography {
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 1.45,
+        color: secondary,
+      ),
+      bodySmall: GoogleFonts.inter(
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
         color: secondary,
       ),
       labelLarge: GoogleFonts.plusJakartaSans(

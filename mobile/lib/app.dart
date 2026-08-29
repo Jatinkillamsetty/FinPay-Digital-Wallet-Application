@@ -34,10 +34,11 @@ class FinPayApp extends StatelessWidget {
       darkTheme: darkTheme,
       builder: (BuildContext context, Widget? child) {
         final media = MediaQuery.of(context);
+        final combinedScale = (media.textScaler.scale(1.0) * prefs.textScale).clamp(0.85, 2.2);
         return MediaQuery(
           data: media.copyWith(
-            textScaler: TextScaler.linear(prefs.textScale),
-            disableAnimations: prefs.reducedMotion,
+            textScaler: TextScaler.linear(combinedScale),
+            disableAnimations: media.disableAnimations || prefs.reducedMotion,
           ),
           child: child ?? const SizedBox.shrink(),
         );
