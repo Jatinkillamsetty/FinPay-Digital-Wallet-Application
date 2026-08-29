@@ -36,9 +36,9 @@ class TransferReceiptSheet extends StatelessWidget {
                   color: FinPayColors.emerald.withAlpha(32),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_rounded,
-                  color: FinPayColors.emeraldBright,
+                  color: FinPayColors.positiveFor(scheme),
                   size: 32,
                 ),
               ),
@@ -47,6 +47,7 @@ class TransferReceiptSheet extends StatelessWidget {
             Semantics(
               header: true,
               liveRegion: true,
+              container: true,
               child: Text(
                 transaction.isCredit ? 'Payment Received' : 'Transfer Completed',
                 textAlign: TextAlign.center,
@@ -58,7 +59,7 @@ class TransferReceiptSheet extends StatelessWidget {
               amountText,
               textAlign: TextAlign.center,
               style: FinPayTypography.heroBalance(
-                transaction.isCredit ? FinPayColors.positiveDark : scheme.onSurface,
+                transaction.isCredit ? FinPayColors.positiveFor(scheme) : scheme.onSurface,
                 size: 34,
               ),
             ),

@@ -34,7 +34,10 @@ class HomeScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('Add Funds', style: Theme.of(sheetContext).textTheme.titleLarge),
+            Semantics(
+              header: true,
+              child: Text('Add Funds', style: Theme.of(sheetContext).textTheme.titleLarge),
+            ),
             const SizedBox(height: 6),
             Text(
               'Instant zero-fee deposit from your linked HDFC Bank account.',
@@ -124,6 +127,12 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               IconButton.outlined(
+                tooltip: 'Refresh wallet balance',
+                onPressed: () => walletVm.loadDashboard(),
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+              const SizedBox(width: 8),
+              IconButton.outlined(
                 tooltip: 'Accessibility Center',
                 onPressed: () => onNavigateTab(4),
                 icon: const Icon(Icons.accessibility_new_rounded),
@@ -161,25 +170,37 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: <Widget>[
                     LiveStatusPill(
                       isLive: walletVm.isRealtimeConnected,
                       isDemo: authVm.isDemoMode,
                       reducedMotion: prefs.reducedMotion,
                     ),
-                    const Spacer(),
                     // Currency Switcher Pills
-                    for (final code in const <String>['INR', 'USD', 'EUR'])
-                      Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: ChoiceChip(
-                          label: Text(code),
-                          selected: walletVm.displayCurrency == code,
-                          onSelected: (_) => walletVm.setDisplayCurrency(code),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ),
+                    Wrap(
+                      spacing: 6,
+                      children: <Widget>[
+                        for (final entry in const <String, String>{
+                          'INR': 'Indian Rupee (INR)',
+                          'USD': 'US Dollar (USD)',
+                          'EUR': 'Euro (EUR)',
+                        }.entries)
+                          Semantics(
+                            label: 'Display currency ${entry.value}',
+                            child: ChoiceChip(
+                              label: Text(entry.key),
+                              selected: walletVm.displayCurrency == entry.key,
+                              onSelected: (_) => walletVm.setDisplayCurrency(entry.key),
+                              materialTapTargetSize: MaterialTapTargetSize.padded,
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -194,16 +215,15 @@ class HomeScreen extends StatelessWidget {
                         letterSpacing: 1.4,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     IconButton(
-                      visualDensity: VisualDensity.compact,
                       tooltip: walletVm.hideBalance ? 'Show balance' : 'Hide balance',
                       icon: Icon(
                         walletVm.hideBalance
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
                         color: Colors.white70,
-                        size: 18,
+                        size: 20,
                       ),
                       onPressed: walletVm.toggleHideBalance,
                     ),
@@ -212,6 +232,8 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Semantics(
                   liveRegion: true,
+                  container: true,
+                  excludeSemantics: true,
                   label: walletVm.hideBalance
                       ? 'Balance hidden'
                       : 'Available balance ${CurrencyFormatter.formatMinor(displayBalance, currency: walletVm.displayCurrency)}',
@@ -260,7 +282,33 @@ class HomeScreen extends StatelessWidget {
                       ),
                     const Spacer(),
                     TextButton.icon(
-                      onPressed: () => walletVm.toggleWalletFreeze(),
+                      onPressed: () async {
+                        final isFrozen = wallet?.isFrozen ?? false;
+                        final confirmed = await showDialog<bool>(
+                          context: context,
+                          builder: (BuildContext dCtx) => AlertDialog(
+                            title: Text(isFrozen ? 'Unfreeze Wallet?' : 'Freeze Wallet?'),
+                            content: Text(
+                              isFrozen
+                                  ? 'Transfers and card payments will resume immediately.'
+                                  : 'Outgoing transfers and withdrawals will be paused until you unfreeze.',
+                            ),
+                            actions: <Widget>[
+                              TextButton(
+                                onPressed: () => Navigator.of(dCtx).pop(false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.of(dCtx).pop(true),
+                                child: Text(isFrozen ? 'Unfreeze' : 'Freeze'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed == true) {
+                          await walletVm.toggleWalletFreeze();
+                        }
+                      },
                       style: TextButton.styleFrom(foregroundColor: Colors.white),
                       icon: Icon(
                         (wallet?.isFrozen ?? false) ? Icons.lock_open_rounded : Icons.ac_unit_rounded,
@@ -281,38 +329,46 @@ class HomeScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: <Widget>[
-                FinPayQuickAction(
-                  icon: Icons.north_east_rounded,
-                  label: 'Send',
-                  large: prefs.largeTouchTargets,
-                  accentColor: FinPayColors.emeraldBright,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const TransferScreen()),
+                Expanded(
+                  child: FinPayQuickAction(
+                    icon: Icons.north_east_rounded,
+                    label: 'Send',
+                    large: prefs.largeTouchTargets,
+                    accentColor: FinPayColors.positiveFor(scheme),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const TransferScreen()),
+                    ),
                   ),
                 ),
-                FinPayQuickAction(
-                  icon: Icons.south_west_rounded,
-                  label: 'Request',
-                  large: prefs.largeTouchTargets,
-                  accentColor: FinPayColors.indigoSoft,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const RequestMoneyScreen()),
+                Expanded(
+                  child: FinPayQuickAction(
+                    icon: Icons.south_west_rounded,
+                    label: 'Request',
+                    large: prefs.largeTouchTargets,
+                    accentColor: FinPayColors.indigoFor(scheme),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const RequestMoneyScreen()),
+                    ),
                   ),
                 ),
-                FinPayQuickAction(
-                  icon: Icons.add_rounded,
-                  label: 'Add Funds',
-                  large: prefs.largeTouchTargets,
-                  accentColor: const Color(0xFF06B6D4),
-                  onPressed: () => _showTopupSheet(context),
+                Expanded(
+                  child: FinPayQuickAction(
+                    icon: Icons.add_rounded,
+                    label: 'Add Funds',
+                    large: prefs.largeTouchTargets,
+                    accentColor: FinPayColors.readableAccent(const Color(0xFF06B6D4), scheme),
+                    onPressed: () => _showTopupSheet(context),
+                  ),
                 ),
-                FinPayQuickAction(
-                  icon: Icons.qr_code_scanner_rounded,
-                  label: 'Scan QR',
-                  large: prefs.largeTouchTargets,
-                  accentColor: const Color(0xFFF59E0B),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const ScanPayScreen()),
+                Expanded(
+                  child: FinPayQuickAction(
+                    icon: Icons.qr_code_scanner_rounded,
+                    label: 'Scan QR',
+                    large: prefs.largeTouchTargets,
+                    accentColor: FinPayColors.readableAccent(const Color(0xFFD97706), scheme),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const ScanPayScreen()),
+                    ),
                   ),
                 ),
               ],
@@ -330,7 +386,7 @@ class HomeScreen extends StatelessWidget {
               ),
               child: Row(
                 children: <Widget>[
-                  const Icon(Icons.notifications_active_rounded, color: FinPayColors.indigoSoft),
+                  Icon(Icons.notifications_active_rounded, color: FinPayColors.indigoFor(scheme)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -362,57 +418,62 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(
-              height: 92,
-              child: ListView.separated(
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 96),
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                itemCount: walletVm.contacts.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 14),
-                itemBuilder: (BuildContext context, int idx) {
-                  final contact = walletVm.contacts[idx];
-                  final color = FinPayColors.fromHex(contact.avatarColorHex);
-                  return Semantics(
-                    button: true,
-                    label: 'Send money to ${contact.fullName}',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => TransferScreen(initialRecipient: contact),
-                        ),
-                      ),
-                      child: SizedBox(
-                        width: 68,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Container(
-                              padding: const EdgeInsets.all(2.5),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: color, width: 2),
+                child: Row(
+                  children: <Widget>[
+                    for (int idx = 0; idx < walletVm.contacts.length; idx++) ...<Widget>[
+                      Builder(
+                        builder: (BuildContext context) {
+                          final contact = walletVm.contacts[idx];
+                          final color = FinPayColors.fromHex(contact.avatarColorHex);
+                          final badgeInk = FinPayColors.onColor(color);
+                          return Semantics(
+                            button: true,
+                            excludeSemantics: true,
+                            label: 'Send money to ${contact.fullName}',
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => TransferScreen(initialRecipient: contact),
+                                ),
                               ),
-                              child: CircleAvatar(
-                                radius: 24,
-                                backgroundColor: color.withAlpha(42),
-                                child: Text(
-                                  contact.initials,
-                                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                              child: SizedBox(
+                                width: 72,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 6),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      CircleAvatar(
+                                        radius: 26,
+                                        backgroundColor: color,
+                                        child: Text(
+                                          contact.initials,
+                                          style: TextStyle(color: badgeInk, fontWeight: FontWeight.w800),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        contact.fullName.split(' ').first,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurface),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              contact.fullName.split(' ').first,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurface),
-                            ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
-                    ),
-                  );
-                },
+                      if (idx < walletVm.contacts.length - 1) const SizedBox(width: 12),
+                    ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -489,6 +550,7 @@ class _TransactionTile extends StatelessWidget {
 
     return Semantics(
       button: true,
+      excludeSemantics: true,
       label: '${tx.counterpartyName}, $amountText, ${tx.note}, ${CurrencyFormatter.formatRelativeDate(tx.createdAt)}',
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -523,7 +585,7 @@ class _TransactionTile extends StatelessWidget {
         trailing: Text(
           amountText,
           style: FinPayTypography.moneyMedium(
-            tx.isCredit ? FinPayColors.positiveDark : scheme.onSurface,
+            tx.isCredit ? FinPayColors.positiveFor(scheme) : scheme.onSurface,
             size: 15,
           ),
         ),

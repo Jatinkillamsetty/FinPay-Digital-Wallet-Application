@@ -92,7 +92,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             padding: const EdgeInsets.all(28),
             child: Column(
               children: <Widget>[
-                Icon(Icons.receipt_long_outlined, size: 42, color: scheme.outline),
+                Icon(Icons.receipt_long_outlined, size: 42, color: scheme.onSurfaceVariant),
                 const SizedBox(height: 10),
                 Text('No matching transactions', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
@@ -144,7 +144,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         trailing: Text(
                           formatted,
                           style: FinPayTypography.moneyMedium(
-                            tx.isCredit ? FinPayColors.positiveDark : scheme.onSurface,
+                            tx.isCredit ? FinPayColors.positiveFor(scheme) : scheme.onSurface,
                             size: 15,
                           ),
                         ),

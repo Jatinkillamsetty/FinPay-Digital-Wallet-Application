@@ -16,8 +16,11 @@ class AnalyticsScreen extends StatelessWidget {
     final summary = context.watch<WalletViewModel>().analytics;
 
     if (summary == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(semanticsLabel: 'Loading financial insights'),
+      );
     }
+    final scheme = Theme.of(context).colorScheme;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
@@ -43,7 +46,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       CurrencyFormatter.formatCompactMinor(summary.totalInflowMinor),
-                      style: FinPayTypography.moneyMedium(FinPayColors.positiveDark, size: 22),
+                      style: FinPayTypography.moneyMedium(FinPayColors.positiveFor(scheme), size: 22),
                     ),
                   ],
                 ),
@@ -59,7 +62,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       CurrencyFormatter.formatCompactMinor(summary.totalOutflowMinor),
-                      style: FinPayTypography.moneyMedium(FinPayColors.indigoSoft, size: 22),
+                      style: FinPayTypography.moneyMedium(FinPayColors.indigoFor(scheme), size: 22),
                     ),
                   ],
                 ),
@@ -82,11 +85,11 @@ class AnalyticsScreen extends StatelessWidget {
               const SizedBox(height: 12),
               CashFlowChart(points: summary.dailySeries, height: 190),
               const SizedBox(height: 12),
-              const Row(
+              Row(
                 children: <Widget>[
-                  _LegendDot(color: FinPayColors.emeraldBright, label: 'Income'),
-                  SizedBox(width: 18),
-                  _LegendDot(color: FinPayColors.indigoSoft, label: 'Spending'),
+                  _LegendDot(color: FinPayColors.positiveFor(scheme), label: 'Income (solid)'),
+                  const SizedBox(width: 18),
+                  _LegendDot(color: FinPayColors.indigoFor(scheme), label: 'Spending (dashed)'),
                 ],
               ),
             ],
@@ -121,7 +124,9 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        cat.category[0].toUpperCase() + cat.category.substring(1),
+                        cat.category.isNotEmpty
+                            ? cat.category[0].toUpperCase() + cat.category.substring(1)
+                            : 'Other',
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),

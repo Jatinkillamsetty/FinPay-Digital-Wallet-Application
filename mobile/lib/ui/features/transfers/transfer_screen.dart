@@ -148,20 +148,24 @@ class _TransferScreenState extends State<TransferScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               // Clear accessible step progress indicator
-              Row(
-                children: <Widget>[
-                  for (int i = 0; i < 3; i++)
-                    Expanded(
-                      child: Container(
-                        height: 5,
-                        margin: EdgeInsets.only(right: i < 2 ? 8 : 0),
-                        decoration: BoxDecoration(
-                          color: i <= _step ? scheme.primary : scheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(999),
+              Semantics(
+                label: 'Step ${_step + 1} of 3',
+                excludeSemantics: true,
+                child: Row(
+                  children: <Widget>[
+                    for (int i = 0; i < 3; i++)
+                      Expanded(
+                        child: Container(
+                          height: 5,
+                          margin: EdgeInsets.only(right: i < 2 ? 8 : 0),
+                          decoration: BoxDecoration(
+                            color: i <= _step ? scheme.primary : scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 18),
               Expanded(
@@ -196,8 +200,11 @@ class _TransferScreenState extends State<TransferScreen> {
             children: <Widget>[
               CircleAvatar(
                 radius: 23,
-                backgroundColor: color.withAlpha(38),
-                child: Text(c.initials, style: TextStyle(color: color, fontWeight: FontWeight.w800)),
+                backgroundColor: color,
+                child: Text(
+                  c.initials,
+                  style: TextStyle(color: FinPayColors.onColor(color), fontWeight: FontWeight.w800),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -253,6 +260,8 @@ class _TransferScreenState extends State<TransferScreen> {
         const Spacer(),
         Semantics(
           liveRegion: true,
+          container: true,
+          excludeSemantics: true,
           label: 'Transfer amount ${CurrencyFormatter.formatMinor(_amountMinor)}',
           child: Text(
             CurrencyFormatter.formatMinor(_amountMinor),
@@ -328,7 +337,7 @@ class _TransferScreenState extends State<TransferScreen> {
                   Text(
                     '₹0.00 (Free)',
                     style: TextStyle(
-                      color: FinPayColors.positiveDark,
+                      color: FinPayColors.positiveFor(Theme.of(context).colorScheme),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
