@@ -168,6 +168,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           if (_isRegister) ...<Widget>[
                             TextFormField(
                               controller: _nameCtrl,
+                              autofillHints: const <String>[AutofillHints.name],
                               textInputAction: TextInputAction.next,
                               validator: InputValidators.fullName,
                               decoration: const InputDecoration(
@@ -190,6 +191,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ],
                           TextFormField(
                             controller: _emailCtrl,
+                            autofillHints: const <String>[AutofillHints.email],
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             validator: InputValidators.email,
@@ -201,6 +203,9 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: 14),
                           TextFormField(
                             controller: _passwordCtrl,
+                            autofillHints: <String>[
+                              _isRegister ? AutofillHints.newPassword : AutofillHints.password,
+                            ],
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.done,
                             validator: InputValidators.password,

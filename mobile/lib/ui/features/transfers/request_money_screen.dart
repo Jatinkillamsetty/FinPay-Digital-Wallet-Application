@@ -110,8 +110,14 @@ class _RequestMoneyScreenState extends State<RequestMoneyScreen> {
                   Row(
                     children: <Widget>[
                       CircleAvatar(
-                        backgroundColor: FinPayColors.fromHex(req.counterpartyColor).withAlpha(38),
-                        child: Text(req.counterpartyName[0]),
+                        backgroundColor: FinPayColors.fromHex(req.counterpartyColor),
+                        child: Text(
+                          req.counterpartyName.isNotEmpty ? req.counterpartyName[0].toUpperCase() : '?',
+                          style: TextStyle(
+                            color: FinPayColors.onColor(FinPayColors.fromHex(req.counterpartyColor)),
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/finpay_qr_painter.dart';
 import '../../core/finpay_surface.dart';
 import '../auth/auth_view_model.dart';
-import '../dashboard/wallet_view_model.dart';
 import 'transfer_screen.dart';
 
 /// Accessible Scan & Pay screen featuring user's high-contrast vector QR code
@@ -15,7 +14,6 @@ class ScanPayScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthViewModel>().user;
-    final contacts = context.watch<WalletViewModel>().contacts;
     final handle = '@${user?.handle ?? 'finpay'}';
 
     return Scaffold(
@@ -63,9 +61,7 @@ class ScanPayScreen extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => TransferScreen(
-                  initialRecipient: contacts.isNotEmpty ? contacts.first : null,
-                ),
+                builder: (_) => const TransferScreen(),
               ),
             ),
             icon: const Icon(Icons.keyboard_rounded),

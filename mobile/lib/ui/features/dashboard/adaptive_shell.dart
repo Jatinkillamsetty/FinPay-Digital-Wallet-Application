@@ -91,12 +91,16 @@ class _AdaptiveShellState extends State<AdaptiveShell> {
             ),
             const VerticalDivider(width: 1),
             Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: _buildBody(),
-                ),
-              ),
+              child: walletVm.isLoading && walletVm.wallet == null
+                  ? const Center(
+                      child: CircularProgressIndicator(semanticsLabel: 'Loading FinPay wallet'),
+                    )
+                  : Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 960),
+                        child: _buildBody(),
+                      ),
+                    ),
             ),
           ],
         ),
