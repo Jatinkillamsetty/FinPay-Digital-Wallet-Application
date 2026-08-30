@@ -42,7 +42,10 @@ class _CardsScreenState extends State<CardsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text('Issue Virtual Card', style: Theme.of(innerCtx).textTheme.titleLarge),
+              Semantics(
+                header: true,
+                child: Text('Issue Virtual Card', style: Theme.of(innerCtx).textTheme.titleLarge),
+              ),
               const SizedBox(height: 14),
               TextField(
                 controller: labelCtrl,
@@ -91,7 +94,7 @@ class _CardsScreenState extends State<CardsScreen> {
           ),
         ),
       ),
-    );
+    ).whenComplete(labelCtrl.dispose);
   }
 
   @override
@@ -145,19 +148,47 @@ class _CardsScreenState extends State<CardsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              for (int i = 0; i < cards.length; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  width: i == _activeIndex ? 22 : 7,
-                  height: 7,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(
-                    color: i == _activeIndex
-                        ? FinPayColors.emeraldBright
-                        : Theme.of(context).colorScheme.outline,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+              IconButton(
+                tooltip: 'Previous card',
+                onPressed: _activeIndex > 0
+                    ? () => _pageCtrl.previousPage(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOut,
+                        )
+                    : null,
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Semantics(
+                label: 'Card ${_activeIndex + 1} of ${cards.length}',
+                excludeSemantics: true,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    for (int i = 0; i < cards.length; i++)
+                      Container(
+                        width: i == _activeIndex ? 22 : 7,
+                        height: 7,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: i == _activeIndex
+                              ? FinPayColors.positiveFor(Theme.of(context).colorScheme)
+                              : Theme.of(context).colorScheme.outline,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                  ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'Next card',
+                onPressed: _activeIndex < cards.length - 1
+                    ? () => _pageCtrl.nextPage(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOut,
+                        )
+                    : null,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
             ],
           ),
         if (activeCard != null) ...<Widget>[
@@ -197,7 +228,9 @@ class _CardsScreenState extends State<CardsScreen> {
                       Text('Monthly Spend Limit', style: Theme.of(context).textTheme.titleMedium),
                       Text(
                         '${CurrencyFormatter.formatCompactMinor(activeCard.spentThisMonthMinor)} / ${CurrencyFormatter.formatCompactMinor(activeCard.monthlyLimitMinor)}',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: FinPayColors.emeraldBright),
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: FinPayColors.positiveFor(Theme.of(context).colorScheme),
+                            ),
                       ),
                     ],
                   ),
@@ -207,17 +240,24 @@ class _CardsScreenState extends State<CardsScreen> {
                     child: LinearProgressIndicator(
                       minHeight: 10,
                       value: activeCard.utilization,
+                      semanticsLabel: 'Monthly card spend utilization',
+                      semanticsValue: '${(activeCard.utilization * 100).round()} percent',
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Slider(
-                    value: (activeCard.monthlyLimitMinor / 100).clamp(10000, 200000),
-                    min: 10000,
-                    max: 200000,
-                    divisions: 19,
-                    label: CurrencyFormatter.formatCompactMinor(activeCard.monthlyLimitMinor),
-                    onChanged: (val) => vm.updateCard(
-                      activeCard.copyWith(monthlyLimitMinor: (val * 100).round()),
+                  Semantics(
+                    label: 'Adjust monthly card spending limit',
+                    child: Slider(
+                      value: (activeCard.monthlyLimitMinor / 100).clamp(10000, 200000),
+                      min: 10000,
+                      max: 200000,
+                      divisions: 19,
+                      label: CurrencyFormatter.formatCompactMinor(activeCard.monthlyLimitMinor),
+                      semanticFormatterCallback: (double val) =>
+                          '${CurrencyFormatter.formatCompactMinor((val * 100).round())} per month',
+                      onChanged: (val) => vm.updateCard(
+                        activeCard.copyWith(monthlyLimitMinor: (val * 100).round()),
+                      ),
                     ),
                   ),
                 ],
