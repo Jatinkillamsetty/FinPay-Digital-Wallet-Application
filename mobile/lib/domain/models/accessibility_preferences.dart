@@ -83,7 +83,7 @@ class AccessibilityPreferences {
         themeMode: themeMode ?? this.themeMode,
         highContrast: highContrast ?? this.highContrast,
         reducedMotion: reducedMotion ?? this.reducedMotion,
-        textScale: (textScale ?? this.textScale).clamp(0.85, 1.60),
+        textScale: (textScale ?? this.textScale).clamp(0.85, 2.0),
         largeTouchTargets: largeTouchTargets ?? this.largeTouchTargets,
         simplifiedMode: simplifiedMode ?? this.simplifiedMode,
         verboseScreenReader: verboseScreenReader ?? this.verboseScreenReader,

@@ -48,6 +48,7 @@ class AccessibilityCenterScreen extends StatelessWidget {
         for (final persona in AccessibilityPersona.values) ...<Widget>[
           FinPaySurface(
             padding: const EdgeInsets.all(16),
+            selected: prefs.persona == persona,
             borderColor: prefs.persona == persona ? scheme.primary : scheme.outline,
             color: prefs.persona == persona ? scheme.primary.withAlpha(22) : scheme.surface,
             semanticLabel: '${persona.label} preset. ${persona.summary}',
@@ -103,8 +104,16 @@ class AccessibilityCenterScreen extends StatelessWidget {
                         ButtonSegment<ThemeMode>(value: ThemeMode.system, label: Text('System')),
                       ],
                       selected: <ThemeMode>{prefs.themeMode},
-                      onSelectionChanged: (set) => vm.setThemeMode(set.first),
+                      onSelectionChanged:
+                          prefs.highContrast ? null : (set) => vm.setThemeMode(set.first),
                     ),
+                    if (prefs.highContrast) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Overridden while High-Contrast AAA mode is enabled.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -135,13 +144,17 @@ class AccessibilityCenterScreen extends StatelessWidget {
                         Text('${(prefs.textScale * 100).round()}%'),
                       ],
                     ),
-                    Slider(
-                      value: prefs.textScale,
-                      min: 0.9,
-                      max: 1.5,
-                      divisions: 6,
-                      label: '${(prefs.textScale * 100).round()}%',
-                      onChanged: vm.setTextScale,
+                    Semantics(
+                      label: 'Text size scale multiplier',
+                      child: Slider(
+                        value: prefs.textScale.clamp(0.9, 2.0),
+                        min: 0.9,
+                        max: 2.0,
+                        divisions: 11,
+                        label: '${(prefs.textScale * 100).round()}%',
+                        semanticFormatterCallback: (double v) => '${(v * 100).round()} percent',
+                        onChanged: vm.setTextScale,
+                      ),
                     ),
                   ],
                 ),
