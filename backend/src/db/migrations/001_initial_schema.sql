@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS user_preferences (
   theme_mode             TEXT NOT NULL DEFAULT 'system' CHECK (theme_mode IN ('light', 'dark', 'system')),
   high_contrast          BOOLEAN NOT NULL DEFAULT FALSE,
   reduced_motion         BOOLEAN NOT NULL DEFAULT FALSE,
-  text_scale             NUMERIC(3, 2) NOT NULL DEFAULT 1.00 CHECK (text_scale >= 0.85 AND text_scale <= 1.60),
+  text_scale             NUMERIC(3, 2) NOT NULL DEFAULT 1.00 CHECK (text_scale >= 0.85 AND text_scale <= 2.00),
   large_touch_targets    BOOLEAN NOT NULL DEFAULT FALSE,
   simplified_mode        BOOLEAN NOT NULL DEFAULT FALSE,
   verbose_screen_reader  BOOLEAN NOT NULL DEFAULT FALSE,

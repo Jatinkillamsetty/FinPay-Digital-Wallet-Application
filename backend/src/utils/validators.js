@@ -106,7 +106,7 @@ const preferencesSchema = z.object({
   themeMode: z.enum(['light', 'dark', 'system']).optional(),
   highContrast: z.boolean().optional(),
   reducedMotion: z.boolean().optional(),
-  textScale: z.number().min(0.85).max(1.6).optional(),
+  textScale: z.number().min(0.85).max(2.0).optional(),
   largeTouchTargets: z.boolean().optional(),
   simplifiedMode: z.boolean().optional(),
   verboseScreenReader: z.boolean().optional(),
