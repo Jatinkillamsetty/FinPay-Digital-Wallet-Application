@@ -110,9 +110,3 @@ Open [docs/ui-preview/index.html](docs/ui-preview/index.html) directly in any br
 - [Architecture & Ledger Design](docs/ARCHITECTURE.md)
 - [REST API & WebSocket Reference](docs/API.md)
 - [WCAG 2.1 AA/AAA Accessibility & Persona Guide](docs/ACCESSIBILITY.md)
-
----
-
-## License
-
-MIT © 2026 Jatin Killamsetty
